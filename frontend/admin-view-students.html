@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Students - Certificate System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+
+<body class="bg-light">
+
+<!-- ✅ Navbar (UNCHANGED) -->
+<nav class="navbar navbar-dark bg-dark px-4 py-3 shadow-sm">
+  <a class="navbar-brand fw-bold" href="admin-dashboard.html">
+    <i class="fa-solid fa-user-graduate"></i> Certificate System (Admin)
+  </a>
+  <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+  </button>
+</nav>
+
+<div class="container mt-4">
+
+  <h2 class="fw-bold mb-3">
+    <i class="fa-solid fa-users"></i> All Students
+  </h2>
+
+  <!-- Search -->
+  <div class="card shadow border-0 p-3 mb-4 rounded-4">
+    <input type="text" id="searchText" class="form-control" placeholder="Search by name or email" onkeyup="searchStudent()">
+  </div>
+
+  <!-- Table -->
+  <div class="card shadow border-0 rounded-4">
+    <div class="table-responsive">
+      <table class="table table-hover table-striped align-middle m-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Total Certificates</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     ✅ VIEW CERTIFICATES MODAL
+     =========================== -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="fa-solid fa-certificate"></i> Student Certificates
+        </h5>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold mb-1">Name: <span id="viewName"></span></p>
+        <p class="fw-semibold">Email: <span id="viewEmail"></span></p>
+
+        <hr>
+
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-secondary">
+              <tr>
+                <th>Certificate ID</th>
+                <th>Domain</th>
+                <th>Duration</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="certTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadStudents() {
+  const res = await fetch("http://localhost:5000/api/admin/students");
+  const data = await res.json();
+
+  let html = "";
+  data.forEach(st => {
+    html += `
+      <tr>
+        <td>${st.name}</td>
+        <td>${st.email}</td>
+        <td class="fw-bold text-center">${st.totalCertificates || "-"}</td>
+        <td class="text-center">
+          <button class="btn btn-info btn-sm me-1" onclick="viewCertificates('${st._id}')">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st._id}')">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("studentTable").innerHTML = html;
+}
+
+function searchStudent() {
+  let text = document.getElementById("searchText").value.toLowerCase();
+  document.querySelectorAll("#studentTable tr").forEach(row => {
+    row.style.display = row.innerText.toLowerCase().includes(text) ? "" : "none";
+  });
+}
+
+// ======================
+// VIEW CERTIFICATES
+// ======================
+async function viewCertificates(id) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    alert("Unauthorized. Please login again.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const res = await fetch(`http://localhost:5000/api/admin/students/${id}`, {
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  const data = await res.json();
+
+  document.getElementById("viewName").innerText = data.student.name;
+  document.getElementById("viewEmail").innerText = data.student.email;
+
+  let rows = "";
+  data.certificates.forEach(cert => {
+    rows += `
+      <tr>
+        <td>${cert.certificateId}</td>
+        <td>${cert.domain}</td>
+        <td>${cert.startDate} → ${cert.endDate}</td>
+        <td class="text-center">
+          <a target="_blank"
+             class="btn btn-success btn-sm me-1"
+             href="http://localhost:5000/api/certificates/view/${cert.certificateId}?token=${token}">
+            View
+          </a>
+          <a target="_blank"
+             class="btn btn-warning btn-sm"
+             href="http://localhost:5000/api/certificates/download/${cert.certificateId}?token=${token}">
+            Download
+          </a>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("certTable").innerHTML = rows;
+  new bootstrap.Modal(document.getElementById("viewModal")).show();
+}
+
+// ======================
+// DELETE STUDENT
+// ======================
+async function deleteStudent(id) {
+  if (!confirm("Delete student and all certificates?")) return;
+  await fetch(`http://localhost:5000/api/admin/students/${id}`, { method: "DELETE" });
+  alert("Deleted successfully");
+  loadStudents();
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>

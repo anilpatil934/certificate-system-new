@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Certificate Portal</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    .register-card {
+      border-radius: 20px;
+    }
+    .register-icon {
+      font-size: 48px;
+      color: #0d6efd;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <!-- ✅ Navbar (UNCHANGED) -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">📜 Certificate Portal</a>
+    </div>
+  </nav>
+
+  <!-- ✅ Registration UI -->
+  <div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card border-0 shadow-lg p-4 register-card" style="width: 430px;">
+
+      <!-- Icon -->
+      <div class="text-center mb-2">
+        <i class="fa-solid fa-user-plus register-icon"></i>
+      </div>
+
+      <h4 class="text-center fw-bold text-primary">Create an Account</h4>
+      <p class="text-center text-muted mb-3">
+        Register to access the certificate system
+      </p>
+
+      <div id="msg" class="text-danger fw-bold text-center small mb-2"></div>
+
+      <!-- Name -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="fa-solid fa-user"></i> Full Name
+        </label>
+        <input type="text" id="name" class="form-control rounded-pill" placeholder="Enter Full Name">
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="fa-solid fa-envelope"></i> Email
+        </label>
+        <input type="email" id="email" class="form-control rounded-pill" placeholder="Enter Email">
+      </div>
+
+      <!-- Phone -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="fa-solid fa-phone"></i> Phone
+        </label>
+        <input type="text" id="phone" class="form-control rounded-pill" placeholder="Enter Phone Number">
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="fa-solid fa-lock"></i> Password
+        </label>
+        <input type="password" id="password" class="form-control rounded-pill" placeholder="Enter Password">
+      </div>
+
+      <!-- Role -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="fa-solid fa-user-shield"></i> Select Role
+        </label>
+        <select id="role" class="form-select rounded-pill">
+          <option value="admin">Admin</option>
+          <!-- Student registration disabled intentionally -->
+        </select>
+      </div>
+
+      <!-- Register Button -->
+      <button onclick="registerUser()" class="btn btn-primary w-100 fw-semibold rounded-pill py-2">
+        <i class="fa-solid fa-user-check"></i> Register
+      </button>
+
+      <!-- Login Link -->
+      <div class="text-center mt-3">
+        <p class="m-0">
+          Already have an account?
+          <a href="login.html" class="text-primary fw-bold">Login</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ✅ Footer (UNCHANGED) -->
+  <footer class="bg-dark text-white text-center p-2">
+    <p class="m-0">© 2025 Certificate Verification System</p>
+  </footer>
+
+  <!-- ✅ Register Script (UNCHANGED LOGIC) -->
+  <script>
+    async function registerUser(){
+      let name = document.getElementById("name").value;
+      let email = document.getElementById("email").value;
+      let phone = document.getElementById("phone").value;
+      let password = document.getElementById("password").value;
+      let role = document.getElementById("role").value;
+
+      let res = await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify({ name, email, phone, password, role })
+      });
+
+      let data = await res.json();
+
+      if(!data.status){
+        document.getElementById("msg").innerHTML = data.message;
+        return;
+      }
+
+      alert("✅ Registration Successful! Please Login");
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

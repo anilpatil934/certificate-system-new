@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Download Certificate</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    .certificate-box {
+      border: 5px solid #333;
+      padding: 40px;
+      width: 800px;
+      margin: auto;
+      background: #fff;
+      text-align: center;
+      font-family: 'Times New Roman', serif;
+    }
+    .cert-title {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .cert-body {
+      font-size: 20px;
+      margin-top: 10px;
+    }
+    .cert-footer {
+      margin-top: 40px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4">
+  <a class="navbar-brand">Download Certificate</a>
+  <button class="btn btn-light" onclick="logout()">Logout</button>
+</nav>
+
+<div class="container mt-4">
+  <div id="certificate" class="certificate-box shadow">
+      <div class="cert-title">Certificate of Internship</div>
+      <p>This is to certify that</p>
+      <h2 id="studentName"></h2>
+      <p class="cert-body">
+        has successfully completed internship in <b><span id="domain"></span></b><br>
+        from <span id="startDate"></span> to <span id="endDate"></span>
+      </p>
+
+      <div class="cert-footer">
+        Certificate ID: <span id="certId"></span><br>
+        <b>Issued by: Company/Institute</b>
+      </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <button class="btn btn-success" onclick="printCertificate()">Download PDF</button>
+  </div>
+</div>
+
+<script>
+async function loadCertificate() {
+  let token = localStorage.getItem("token");
+
+  if(!token){
+    alert("Login Required");
+    window.location.href = "login.html";
+    return;
+  }
+
+  let res = await fetch("http://localhost:5000/api/student/me", {
+    headers: { "Authorization": token }
+  });
+
+  let data = await res.json();
+
+  document.getElementById("studentName").innerText = data.name;
+  document.getElementById("domain").innerText = data.domain;
+  document.getElementById("startDate").innerText = data.startDate;
+  document.getElementById("endDate").innerText = data.endDate;
+  document.getElementById("certId").innerText = data.certificateId;
+}
+
+function printCertificate(){
+  window.print();
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+loadCertificate();
+</script>
+
+</body>
+</html>
